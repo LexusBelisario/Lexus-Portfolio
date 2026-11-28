@@ -34,12 +34,16 @@ const PAUL_CLICKS = 4
 const PAUL_WINDOW = 1500
 const JOHN_CLICKS = 4
 
-const STRIP_TEXT = {
-  abbey: 'SUPER DELUXE EDITION',
-  basement: 'LATE SET · LIVE FROM THE BASEMENT',
-  revolver: 'MONO · 1966 PRESSING',
-  'revolver-night': 'MONO · 1966 PRESSING',
+const HERO_KICKER = {
+  abbey: 'ARTIST',
+  basement: 'TONIGHT',
+  revolver: 'ARTIST',
+  'revolver-night': 'ARTIST',
 }
+
+const STACK_LINE = 'React · FastAPI · PostgreSQL'
+
+const TILTS = ['4deg', '-3deg', '2deg', '-5deg']
 
 const revolverFiles = import.meta.glob('../assets/beatles/revolver/*.svg', {
   eager: true,
@@ -119,12 +123,12 @@ function AnimatedName() {
   return (
     <h1
       aria-label={NAME}
-      className="hero-name font-display text-5xl leading-[0.95] tracking-wide text-ink sm:text-6xl lg:text-8xl"
+      className="hero-name font-display text-6xl leading-[0.9] text-ink sm:text-7xl lg:text-[min(8.5rem,11vh)]"
     >
       {nameWords.map(({ word, offset }, index) => (
         <Fragment key={word}>
           {index > 0 ? ' ' : null}
-          <span aria-hidden="true" className="inline-block whitespace-nowrap">
+          <span aria-hidden="true" className="block whitespace-nowrap">
             {[...word].map((char, charIndex) => (
               <span
                 key={charIndex}
@@ -236,97 +240,66 @@ export default function LandingPage() {
     <section
       ref={sectionRef}
       id="home"
-      className="landing flex min-h-screen w-full bg-strip"
+      className="landing relative flex min-h-screen w-full"
     >
-      <aside className="enter-strip flex w-9 shrink-0 items-center justify-center overflow-hidden border-r border-line bg-strip sm:w-14">
-        <span
-          key={theme}
-          className="theme-swap rotate-180 whitespace-nowrap font-heading text-sm tracking-[0.3em] text-strip-ink [writing-mode:vertical-rl] sm:text-2xl"
-        >
-          {STRIP_TEXT[theme]}
-        </span>
-      </aside>
-
       <div className="hero-bg relative flex-1 overflow-hidden">
         <span className="hero-light" aria-hidden="true" />
         <div className="enter-curtain" aria-hidden="true" />
 
         <div className="leave-up relative z-10 px-5 pt-24 sm:px-12 lg:pr-24">
-          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-            <AnimatedName />
+          <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+            <div className="flex flex-col gap-3">
+              <span
+                key={theme}
+                className="hero-kicker enter-up font-meta text-sm tracking-[0.14em]"
+                style={{ '--at': '0.3s' }}
+              >
+                {HERO_KICKER[theme]}
+              </span>
+              <AnimatedName />
+            </div>
 
-            <p
-              className="enter-up text-xl italic text-ink md:mt-6 md:max-w-sm md:text-right lg:text-2xl"
+            <div
+              className="enter-up flex flex-col gap-2 md:max-w-sm md:items-end md:pt-8 md:text-right"
               style={{ '--at': '1s' }}
             >
-              <span>{text}</span>
+              <span className="hero-kicker font-meta text-sm tracking-[0.14em]">NOW PLAYING</span>
+              <p className="text-2xl italic text-ink lg:text-3xl">
+                <span>{text}</span>
 
-              <span className="ml-0.5 inline-block h-[1em] w-0.5 animate-pulse bg-ink align-middle motion-reduce:animate-none" />
+                <span className="ml-0.5 inline-block h-[1em] w-0.5 animate-pulse bg-ink align-middle motion-reduce:animate-none" />
 
-              <span className="invisible">
-                {target.slice(text.length)}
-              </span>
-            </p>
-          </div>
-
-          <div className="enter-up mt-6 flex items-center gap-3 sm:hidden" style={{ '--at': '1.4s' }}>
-            {socials.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={social.label}
-                className="flex size-11 items-center justify-center rounded-full border border-line bg-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-              >
-                <img src={social.src} alt="" className="size-6" />
-              </a>
-            ))}
-            <a
-              href="https://open.spotify.com/track/6dGnYIeXmHdcikdzNNDMm2?si=e459eb722d5943e2"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Listen to Here Comes the Sun on Spotify"
-              className="ml-1 flex h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-            >
-              <img src={hereComesTheSun} alt="" className="h-8 w-auto max-w-[45vw] object-contain" />
-            </a>
+                <span className="invisible">
+                  {target.slice(text.length)}
+                </span>
+              </p>
+              <span className="font-meta text-sm text-ink">{STACK_LINE}</span>
+              <div className="mt-3 flex items-center gap-3 md:justify-end">
+                {socials.map((social) => (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={social.label}
+                    className="flex size-11 items-center justify-center rounded-full border border-line bg-paper transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink motion-reduce:transition-none"
+                  >
+                    <img src={social.src} alt="" className="size-6" />
+                  </a>
+                ))}
+                <a
+                  href="https://open.spotify.com/track/6dGnYIeXmHdcikdzNNDMm2?si=e459eb722d5943e2"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Listen to Here Comes the Sun on Spotify"
+                  className="ml-1 flex h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+                >
+                  <span className="sun-code" style={{ '--sun-src': `url("${hereComesTheSun}")` }} />
+                </a>
+              </div>
+            </div>
           </div>
         </div>
-
-        <ul className="leave-fade absolute right-4 top-36 z-10 hidden flex-col gap-3 sm:flex">
-          {socials.map((social, index) => (
-            <li
-              key={social.label}
-              className="enter-right"
-              style={{ '--i': index }}
-            >
-              <a
-                href={social.href}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={social.label}
-                className="flex size-11 items-center justify-center rounded-full border border-line bg-paper transition-transform duration-300 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink motion-reduce:transition-none"
-              >
-                <img src={social.src} alt="" className="size-6" />
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <a
-          href="https://open.spotify.com/track/6dGnYIeXmHdcikdzNNDMm2?si=e459eb722d5943e2"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Listen to Here Comes the Sun on Spotify"
-          className="leave-fade enter-slide-right absolute right-0 top-80 z-10 hidden h-75 w-15 sm:block"
-        >
-          <img
-            src={hereComesTheSun}
-            alt=""
-            className="absolute left-1/2 top-1/2 h-15 w-75 max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-90 object-contain"
-          />
-        </a>
 
         <div className="leave-down absolute bottom-0 left-1/2 aspect-780/355 w-[125%] -translate-x-1/2 sm:w-[min(95%,1350px)]">
           <img
@@ -345,11 +318,12 @@ export default function LandingPage() {
             return (
               <div
                 key={member.name}
-                className="absolute"
+                className="hero-frame absolute"
                 style={{
                   left: member.left,
                   width: member.width,
                   bottom: member.bottom,
+                  '--tilt': TILTS[index],
                 }}
               >
                 <img

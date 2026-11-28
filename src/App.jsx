@@ -1,4 +1,5 @@
 import Navbar from './components/navbar'
+import Spine from './components/spine'
 import LandingPage from './components/landing_page'
 import AboutMe from './components/about_me'
 import Experience from './components/experience'
@@ -16,12 +17,15 @@ export default function App() {
 
   return (
     <>
+      <Spine />
       <Navbar />
-      <LandingPage />
-      <AboutMe />
-      <Experience />
-      <Projects />
-      <Contact />
+      <main className="pl-9 sm:pl-14">
+        <LandingPage />
+        <AboutMe />
+        <Experience />
+        <Projects />
+        <Contact />
+      </main>
     </>
   )
 }

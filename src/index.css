@@ -15,7 +15,7 @@
   --color-accent: #8a6326;
   --color-sky: #a5c4d4;
   --color-road: #2f3331;
-  --color-on-road: #f2efe8;
+  --color-on-road: #1c1f1e;
   --color-strip: #a5c4d4;
   --color-strip-ink: #1c1f1e;
   --color-vinyl: #161817;
@@ -56,7 +56,7 @@
   --color-accent: #111111;
   --color-sky: #ffffff;
   --color-road: #111111;
-  --color-on-road: #ffffff;
+  --color-on-road: #111111;
   --color-strip: #111111;
   --color-strip-ink: #ffffff;
   --color-vinyl: #111111;
@@ -77,7 +77,7 @@
   --color-accent: #f5f5f5;
   --color-sky: #0b0b0b;
   --color-road: #f5f5f5;
-  --color-on-road: #0b0b0b;
+  --color-on-road: #f5f5f5;
   --color-strip: #f5f5f5;
   --color-strip-ink: #0b0b0b;
   --color-vinyl: #1c1c1c;

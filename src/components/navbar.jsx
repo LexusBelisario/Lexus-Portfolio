@@ -10,6 +10,13 @@ const links = [
   { label: 'Contact', href: '#contact' },
 ]
 
+const NAV_BRAND = {
+  abbey: 'LB-2025 · STEREO',
+  basement: 'LB-2025 · AFTER HOURS',
+  revolver: 'LB-2025 · MONO',
+  'revolver-night': 'LB-2025 · MONO',
+}
+
 const sectionIds = ['home', ...links.map((link) => link.href.slice(1))]
 
 const focusRing =
@@ -144,6 +151,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(() => window.scrollY > 40)
   const [menuOpen, setMenuOpen] = useState(false)
   const active = useActiveSection(sectionIds)
+  const { theme } = useTheme()
   const menuButtonRef = useRef(null)
 
   useEffect(() => {
@@ -180,21 +188,21 @@ export default function Navbar() {
 
   return (
     <header
-      className={`enter-nav fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 motion-reduce:transition-none ${
-        solid ? 'border-line bg-paper' : 'border-transparent bg-transparent'
+      className={`enter-nav fixed left-9 right-0 top-0 z-50 border-b sm:left-14 transition-colors duration-300 motion-reduce:transition-none ${
+        solid ? 'border-line bg-paper' : 'border-line bg-transparent'
       }`}
     >
       <nav
         aria-label="Primary"
-        className="flex items-center justify-between gap-4 px-4 py-2.5 font-meta text-ink sm:px-12 sm:py-4 lg:pr-24"
+        className="flex items-center justify-between gap-4 px-5 py-2.5 font-meta text-ink sm:px-12 sm:py-4 lg:pr-24"
       >
         <a
           href="#home"
           onClick={closeMenu}
-          className={`enter-link text-sm font-bold tracking-[0.12em] md:invisible ${focusRing}`}
+          className={`enter-link text-sm font-bold tracking-[0.12em] ${focusRing}`}
           style={{ '--i': 0 }}
         >
-          LB-2025
+          {NAV_BRAND[theme]}
         </a>
 
         <div className="hidden items-center gap-6 text-lg md:flex">
@@ -232,7 +240,7 @@ export default function Navbar() {
       <div
         id="mobile-menu"
         hidden={!menuOpen}
-        className="border-t border-line bg-paper px-4 pb-6 font-meta text-ink md:hidden"
+        className="border-t border-line bg-paper px-5 pb-6 font-meta text-ink md:hidden"
       >
         <ul className="flex flex-col">
           {links.map((link, index) => (

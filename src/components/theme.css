@@ -18,7 +18,9 @@
 
 .hero-crossing,
 .hero-member {
-  transition: filter 0.6s ease;
+  transition:
+    filter 0.6s ease,
+    opacity 0.6s ease;
 }
 
 :root[data-theme="basement"] .hero-light {
@@ -71,6 +73,44 @@
   text-transform: lowercase;
 }
 
+.sun-code {
+  display: block;
+  height: 2.25rem;
+  aspect-ratio: 5 / 1;
+  background: var(--color-ink);
+  -webkit-mask: var(--sun-src) center / contain no-repeat;
+  mask: var(--sun-src) center / contain no-repeat;
+}
+
+.hero-kicker {
+  color: var(--color-ink);
+}
+
+.hero-frame {
+  transition:
+    rotate 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.6s ease;
+}
+
+:root[data-theme="abbey"] .hero-name {
+  text-transform: uppercase;
+}
+
+:root[data-theme="basement"] .hero-kicker {
+  color: var(--color-accent);
+}
+
+:root[data-theme^="revolver"] .hero-crossing {
+  opacity: 0;
+}
+
+:root[data-theme^="revolver"] .hero-frame {
+  rotate: var(--tilt);
+  padding: 0.75rem 0.75rem 0;
+  border: 2px solid var(--color-line);
+  background: var(--color-paper);
+}
+
 @keyframes theme-swap {
   from {
     opacity: 0;
@@ -85,7 +125,8 @@
 
   .hero-light,
   .hero-crossing,
-  .hero-member {
+  .hero-member,
+  .hero-frame {
     transition: none;
   }
 }

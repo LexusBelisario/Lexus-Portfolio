@@ -12,13 +12,6 @@ export const THEME_LABELS = {
   'revolver-night': 'Revolver (Night)',
 }
 
-const THEME_COLORS = {
-  abbey: '#a5c4d4',
-  basement: '#0e1a2b',
-  revolver: '#ffffff',
-  'revolver-night': '#0b0b0b',
-}
-
 const listeners = new Set()
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -68,9 +61,6 @@ const applyTheme = () => {
 
   root.dataset.theme = theme
   root.style.colorScheme = state.night ? 'dark' : 'light'
-
-  const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', THEME_COLORS[theme])
 
   if (state.revolver) loadRevolverFonts()
 }
