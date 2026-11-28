@@ -43,8 +43,8 @@ const GUNSHOT_OFFSET_SECONDS = 0
 const BLOOD_REACH = 1.4
 const BLOOD_SECONDS = 6.5
 const SWAY_TRIGGER = 0.5
-const BLOOD_HOLD_SECONDS = 0.5
-const BLOOD_FADE_SECONDS = 1.2
+const BLOOD_FADE_SECONDS = 0.6
+const BLOOD_HOLD_SECONDS = 0.2
 const SWAY_COUNT = 3
 const SWAY_SECONDS = 4
 const SWAY_SHARE = 0.09
@@ -63,14 +63,22 @@ const PHONE_DOT_SCALE = 4.5
 const dotScaleNow = () =>
   window.matchMedia(PHONE_QUERY).matches ? PHONE_DOT_SCALE : DOT_SCALE
 const LOBES = [
-  { x: 0.06, w: 0.04, a: 0.22 },
-  { x: 0.17, w: 0.035, a: 0.34 },
-  { x: 0.3, w: 0.05, a: 0.26 },
-  { x: 0.43, w: 0.04, a: 0.38 },
-  { x: 0.55, w: 0.055, a: 0.2 },
-  { x: 0.67, w: 0.04, a: 0.36 },
-  { x: 0.79, w: 0.05, a: 0.24 },
-  { x: 0.92, w: 0.04, a: 0.3 },
+  { x: 0.08, w: 0.07, a: 0.06 },
+  { x: 0.2, w: 0.05, a: 0.1 },
+  { x: 0.33, w: 0.045, a: 0.17 },
+  { x: 0.41, w: 0.03, a: 0.11 },
+  { x: 0.47, w: 0.035, a: 0.2 },
+  { x: 0.55, w: 0.04, a: 0.13 },
+  { x: 0.63, w: 0.03, a: 0.09 },
+  { x: 0.72, w: 0.055, a: 0.19 },
+  { x: 0.86, w: 0.06, a: 0.08 },
+  { x: 0.96, w: 0.045, a: 0.12 },
+]
+const LUMP_REACH = 1
+const TONGUES = [
+  { x: 0.27, w: 0.11, a: 0.15, lead: 1.3, slide: 0.03 },
+  { x: 0.62, w: 0.15, a: 0.24, lead: 0.95, slide: -0.04 },
+  { x: 0.9, w: 0.08, a: 0.12, lead: 1.6, slide: 0.02 },
 ]
 
 const barrelImages = import.meta.glob('../assets/images/barrel.{png,jpg,jpeg,webp,avif,svg}', {
@@ -152,22 +160,36 @@ const BARREL_BORE = `M-${BARREL_OUTER} 0a${BARREL_OUTER} ${BARREL_OUTER} 0 1 0 $
 const sheetDepth = (x, progress, height) => {
   const drift = progress * 1.6
   const body =
-    0.86 +
-    0.07 * Math.sin(x * 14.5 + 0.7 + drift) +
-    0.05 * Math.sin(x * 31 + 2.1 - drift) +
-    0.012 * Math.sin(x * 86 + 4.4 + drift * 0.5)
+    0.84 +
+    0.07 * Math.sin(x * 2.6 + 3.6 + drift * 0.4) +
+    0.03 * Math.sin(x * 7.5 + 2.1 - drift) +
+    0.008 * Math.sin(x * 23 + 4.4 + drift * 0.5)
 
-  let lobe = 0
-  for (const { x: centre, w, a } of LOBES) {
-    const offset = (x - centre) / w
-    lobe += a * Math.exp(-offset * offset)
+  let lump = 0
+  LOBES.forEach(({ x: centre, w, a }, index) => {
+    const offset = (x - centre - 0.012 * Math.sin(drift * 1.3 + index * 1.7)) / w
+    const swell = 0.8 + 0.2 * Math.sin(drift * 2 + index * 2.3)
+    const squared = offset * offset
+    lump += a * swell * (0.45 * Math.exp(-squared) + 0.55 * Math.exp(-squared * squared))
+  })
+
+  let tongue = 0
+  for (const { x: centre, w, a, lead, slide } of TONGUES) {
+    const offset = (x - centre - slide * progress) / w
+    tongue += a * smooth(clamp01(progress * lead * 1.8)) * Math.exp(-offset * offset)
   }
 
   const poolAmount = 1 - (1 - clamp01(progress / 0.08)) ** 2
   const pool = height * 0.03 * poolAmount
   const flow = 0.5 * clamp01(progress) + 0.5 * smooth(clamp01(progress))
+  const grow = smooth(clamp01(progress * 4))
 
-  return pool + height * BLOOD_REACH * flow * (body + lobe * clamp01(progress * 3))
+  return (
+    pool +
+    height * BLOOD_REACH * flow * body +
+    height * LUMP_REACH * lump * grow +
+    height * tongue
+  )
 }
 
 const meanDepth = (progress) => {
@@ -224,6 +246,8 @@ const BLOOD_OUT_DELAY_SECONDS =
 const ARM_LAG = SWAY_DELAY_SECONDS + CHOREO_SECONDS + 0.4
 const TOTAL_LAG = SWAY_DELAY_SECONDS + CHOREO_SECONDS + 1.5
 
+const BLOOD_RIM = 'rgba(28, 0, 0, 0.35)'
+
 const paintBlood = (ctx, width, height, progress) => {
   ctx.clearRect(0, 0, width, height)
   if (progress <= 0) return
@@ -234,25 +258,27 @@ const paintBlood = (ctx, width, height, progress) => {
   fill.addColorStop(0.65, '#800000')
   fill.addColorStop(1, '#800000')
 
+  const step = 4
+  const shape = new Path2D()
+  shape.moveTo(-8, -8)
+  shape.lineTo(width + 8, -8)
+  shape.lineTo(width + 8, sheetDepth(1, progress, height))
+  for (let x = Math.ceil(width / step) * step; x >= 0; x -= step) {
+    shape.lineTo(x, sheetDepth(x / width, progress, height))
+  }
+  shape.lineTo(-8, sheetDepth(0, progress, height))
+  shape.closePath()
+
   ctx.fillStyle = fill
-
-  const step = 5
-  const front = []
-  for (let x = 0; x <= width + step; x += step) {
-    front.push([x, sheetDepth(x / width, progress, height)])
-  }
-
-  ctx.beginPath()
-  ctx.moveTo(-8, -8)
-  ctx.lineTo(width + 8, -8)
-  for (let index = front.length - 1; index >= 0; index -= 1) {
-    ctx.lineTo(front[index][0], front[index][1])
-  }
-  ctx.closePath()
-  ctx.fill()
+  ctx.fill(shape)
 
   ctx.save()
-  ctx.globalCompositeOperation = 'source-atop'
+  ctx.clip(shape)
+
+  ctx.strokeStyle = BLOOD_RIM
+  ctx.lineWidth = 6
+  ctx.stroke(shape)
+
   const vignette = ctx.createRadialGradient(
     width / 2,
     height / 2,
@@ -612,9 +638,7 @@ function Stamp({ index, small = false, className = '' }) {
 
 const AGENT_STATUSES = [
   'Licensed To Code',
-  'Licensed To Kill',
-  'Licensed To Vibe',
-  'Licensed To Ship',
+  'Licensed To Chill',
 ]
 const AGENT_CYCLE_MS = 2800
 
@@ -1487,8 +1511,8 @@ function Rifling() {
         <circle r="52" fill="url(#rifling-core)" stroke="#c9a45c" strokeWidth="2.5" filter="url(#rifling-glow)" />
       </svg>
 
-      <span className="bond-type absolute -bottom-3 left-0 -rotate-6 border-2 border-[#b81d1d] bg-[#121212]/80 px-4 py-1.5 text-xl font-bold tracking-widest text-[#b81d1d] sm:text-2xl lg:-left-8">
-        EYES ONLY
+      <span className="bond-type absolute -bottom-3 left-0 -rotate-6 whitespace-nowrap border-2 border-[#b81d1d] bg-[#121212]/80 px-4 py-1.5 text-base font-bold tracking-widest text-[#b81d1d] sm:text-xl lg:-left-8">
+        FOR YOUR EYES ONLY
       </span>
     </div>
   )
@@ -1506,6 +1530,74 @@ function Flourish() {
   )
 }
 
+const NO_DOT_TONES = ['red', 'yellow', 'teal', 'green', 'magenta', 'orange', 'sage', 'wine']
+const NO_DOT_SIZES = [1, 0.6, 0.85, 0.5, 1.15, 0.7, 0.9, 0.55, 1.05, 0.65]
+const NO_DOT_COUNT = 21
+
+function DrNoBand({ flip = false }) {
+  return (
+    <div
+      className={`drno-band flex w-full items-center justify-between ${flip ? 'flex-row-reverse' : ''}`}
+      aria-hidden="true"
+    >
+      {Array.from({ length: NO_DOT_COUNT }, (_, index) => (
+        <span
+          key={index}
+          className={`drno-dot ${index % 2 ? 'hidden sm:block' : ''}`}
+          style={{
+            '--i': index,
+            '--s': NO_DOT_SIZES[index % NO_DOT_SIZES.length],
+            background: `var(--bd-${NO_DOT_TONES[(index * 3) % NO_DOT_TONES.length]})`,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+const SUIT_PATHS = {
+  spade:
+    'M12 2s7.5 5.2 9.3 9.6c1.3 3.4-.9 6.9-4.3 6.9-1.7 0-3-.8-4-2.1.3 2.1 1.1 3.9 2.6 5.6H8.4c1.5-1.7 2.3-3.5 2.6-5.6-1 1.3-2.3 2.1-4 2.1-3.4 0-5.6-3.5-4.3-6.9C4.5 7.2 12 2 12 2Z',
+  heart:
+    'M12 21s-7.5-4.6-9.6-9.3C.9 7.9 3.3 4 7 4c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.7 0 6.1 3.9 4.6 7.7C19.5 16.4 12 21 12 21Z',
+  diamond: 'M12 2 20 12 12 22 4 12Z',
+  club: 'M11 13h2c0 3.5.8 6.2 2.6 9H8.4c1.8-2.8 2.6-5.5 2.6-9Z',
+}
+
+const SUITS = [
+  { name: 'spade', tone: '#e9e5db' },
+  { name: 'heart', tone: '#b81d1d' },
+  { name: 'club', tone: '#e9e5db' },
+  { name: 'diamond', tone: '#b81d1d' },
+]
+
+function Suit({ name, className = '', style }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} style={style} fill="currentColor" aria-hidden="true">
+      <path d={SUIT_PATHS[name]} />
+      {name === 'club' ? (
+        <>
+          <circle cx="12" cy="7" r="4.2" />
+          <circle cx="7" cy="13" r="4.2" />
+          <circle cx="17" cy="13" r="4.2" />
+        </>
+      ) : null}
+    </svg>
+  )
+}
+
+function CardIndex({ className = '' }) {
+  return (
+    <span
+      className={`bond-type absolute flex flex-col items-center gap-1 text-sm font-bold leading-none tracking-widest text-[#c9a45c] sm:text-base ${className}`}
+      aria-hidden="true"
+    >
+      621
+      <Suit name="spade" className="size-4 text-[#e9e5db] sm:size-5" />
+    </span>
+  )
+}
+
 function EndCard({ onReplay }) {
   const [ref, inView] = useInView(0.3)
 
@@ -1514,12 +1606,33 @@ function EndCard({ onReplay }) {
       ref={ref}
       className={`flex flex-col items-center gap-14 pb-8 pt-24 text-center ${inView ? 'about-in' : ''}`}
     >
-      <div className="reveal flex w-full max-w-4xl flex-col items-center gap-9" style={delay(0)}>
-        <Flourish />
-        <p className="end-title text-4xl font-medium uppercase tracking-[0.16em] text-[#c9a45c] sm:text-6xl lg:text-7xl">
-          {endCard}
-        </p>
-        <Flourish />
+      <div className="flex w-full max-w-5xl flex-col items-center gap-10">
+        <DrNoBand />
+
+        <div
+          className="royale-card reveal relative flex w-full max-w-4xl flex-col items-center gap-9 px-6 py-16 sm:px-16 sm:py-20"
+          style={delay(150)}
+        >
+          <CardIndex className="left-4 top-4 sm:left-6 sm:top-6" />
+          <CardIndex className="bottom-4 right-4 rotate-180 sm:bottom-6 sm:right-6" />
+          <Flourish />
+          <p className="end-title text-4xl font-medium uppercase tracking-[0.16em] text-[#c9a45c] sm:text-6xl lg:text-7xl">
+            {endCard}
+          </p>
+          <Flourish />
+          <div className="flex items-center gap-6 sm:gap-10">
+            {SUITS.map(({ name, tone }, index) => (
+              <Suit
+                key={name}
+                name={name}
+                className="suit-pop size-7 sm:size-9"
+                style={{ '--i': index, color: tone }}
+              />
+            ))}
+          </div>
+        </div>
+
+        <DrNoBand flip />
       </div>
       <div className="reveal flex flex-wrap justify-center gap-4" style={delay(350)}>
         <a
@@ -1536,6 +1649,9 @@ function EndCard({ onReplay }) {
           REPLAY INTRO
         </button>
       </div>
+      <p className="reveal bond-type -mt-6 text-xs tracking-widest text-[#e9e5db]/60 sm:text-sm" style={delay(500)}>
+        Inspired by the films Dr. No and Casino Royale.
+      </p>
     </footer>
   )
 }

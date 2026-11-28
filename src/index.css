@@ -1,26 +1,105 @@
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Bodoni+Moda:ital,wght@0,500;0,700;1,500;1,700&family=Courier+Prime:wght@400;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Cosmic", serif;
-  --font-kanye: "Compacta Blk BT", sans-serif;
-  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-display: "Anton", "Impact", sans-serif;
+  --font-heading: "Anton", "Impact", sans-serif;
+  --font-kanye: var(--font-heading);
+  --font-sans: "Libre Caslon Text", Georgia, serif;
+  --font-meta: "Courier Prime", "Courier New", monospace;
+
+  --color-paper: #f2efe8;
+  --color-ink: #1c1f1e;
+  --color-muted: #4a4f4d;
+  --color-line: #1c1f1e;
+  --color-accent: #8a6326;
+  --color-sky: #a5c4d4;
+  --color-road: #2f3331;
+  --color-on-road: #f2efe8;
   --color-strip: #a5c4d4;
-  --color-ink: #323d38;
+  --color-strip-ink: #1c1f1e;
+  --color-vinyl: #161817;
+  --color-groove: #2a2d2c;
+  --color-label: #a5c4d4;
+  --color-label-ink: #1c1f1e;
+}
+
+:root[data-theme="basement"] {
+  --font-display: "Bodoni Moda", "Didot", serif;
+  --font-heading: "Bodoni Moda", "Didot", serif;
+
+  --color-paper: #0e1a2b;
+  --color-ink: #efe6d2;
+  --color-muted: #b9b2a2;
+  --color-line: #3a5480;
+  --color-accent: #e0a455;
+  --color-sky: #0e1a2b;
+  --color-road: #091220;
+  --color-on-road: #e0a455;
+  --color-strip: #16294a;
+  --color-strip-ink: #e0a455;
+  --color-vinyl: #050b14;
+  --color-groove: #16233a;
+  --color-label: #e0a455;
+  --color-label-ink: #0e1a2b;
+}
+
+:root[data-theme="revolver"] {
+  --font-display: "Archivo", "Helvetica Neue", sans-serif;
+  --font-heading: "Archivo", "Helvetica Neue", sans-serif;
+  --font-sans: "Archivo", "Helvetica Neue", sans-serif;
+
+  --color-paper: #ffffff;
+  --color-ink: #111111;
+  --color-muted: #5c5c5c;
+  --color-line: #111111;
+  --color-accent: #111111;
+  --color-sky: #ffffff;
+  --color-road: #111111;
+  --color-on-road: #ffffff;
+  --color-strip: #111111;
+  --color-strip-ink: #ffffff;
+  --color-vinyl: #111111;
+  --color-groove: #2b2b2b;
+  --color-label: #ffffff;
+  --color-label-ink: #111111;
+}
+
+:root[data-theme="revolver-night"] {
+  --font-display: "Archivo", "Helvetica Neue", sans-serif;
+  --font-heading: "Archivo", "Helvetica Neue", sans-serif;
+  --font-sans: "Archivo", "Helvetica Neue", sans-serif;
+
+  --color-paper: #0b0b0b;
+  --color-ink: #f5f5f5;
+  --color-muted: #a3a3a3;
+  --color-line: #f5f5f5;
+  --color-accent: #f5f5f5;
+  --color-sky: #0b0b0b;
+  --color-road: #f5f5f5;
+  --color-on-road: #0b0b0b;
+  --color-strip: #f5f5f5;
+  --color-strip-ink: #0b0b0b;
+  --color-vinyl: #1c1c1c;
+  --color-groove: #333333;
+  --color-label: #0b0b0b;
+  --color-label-ink: #f5f5f5;
 }
 
 body {
   margin: 0;
-  background: var(--color-ink);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+}
+
 .hero-bg {
-  background:
-    radial-gradient(ellipse 45% 55% at 38% 8%, #e08a3e 0%, #d98540 30%, transparent 100%),
-    radial-gradient(ellipse 30% 35% at 12% 55%, #70907f 0%, transparent 100%),
-    radial-gradient(ellipse 30% 35% at 90% 55%, #70907f 0%, transparent 100%),
-    radial-gradient(ellipse 25% 20% at 85% 100%, #eddaf0 0%, transparent 100%),
-    var(--color-ink);
+  background: var(--color-sky);
 }
 
 .landing .leave-up {
@@ -38,44 +117,6 @@ body {
 
 .landing .leave-fade {
   opacity: calc(1 - var(--leave, 0) * 2);
-}
-
-.about {
-  background: linear-gradient(
-    to bottom,
-    #36062b 0%,
-    #5a0f4a 45%,
-    #671556 72%,
-    #7a3a1e 100%
-  );
-}
-
-.about::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 16vh;
-  background: linear-gradient(to bottom, var(--color-ink), transparent);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.about-glow {
-  position: absolute;
-  inset: -14vh 0;
-  background: radial-gradient(
-    ellipse 46% 40% at 62% 40%,
-    rgba(196, 52, 172, 0.95) 0%,
-    rgba(196, 52, 172, 0.45) 45%,
-    rgba(196, 52, 172, 0) 75%
-  );
-  transform: translate3d(0, calc((var(--pass, 0.5) - 0.5) * -10vh), 0);
-  will-change: transform;
-}
-
-.about-parallax {
-  transform: translate3d(0, calc((var(--pass, 0.5) - 0.5) * -7vh), 0);
-  will-change: transform;
 }
 
 .reveal {
@@ -126,7 +167,7 @@ body {
 
 .polaroid-tilt {
   transform: rotate(2deg);
-  filter: drop-shadow(0 1.4vw 2vw rgba(20, 0, 24, 0.5));
+  filter: drop-shadow(0 0.8vw 1.2vw rgba(0, 0, 0, 0.28));
   transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -195,10 +236,5 @@ body {
   .landing .leave-fade {
     transform: none;
     opacity: 1;
-  }
-
-  .about-glow,
-  .about-parallax {
-    transform: none;
   }
 }

@@ -8,7 +8,9 @@ import lennon from '../assets/beatles/lennon.svg'
 import zebraCrossing from '../assets/beatles/zebra_crossing.svg'
 import hereComesTheSun from '../assets/beatles/herecomesthesun.svg'
 import { useScrollVars } from '../hooks/scroll'
+import { useTheme } from '../hooks/theme'
 import './entrance.css'
+import './theme.css'
 
 const titles = [
   'Software Developer',
@@ -30,6 +32,27 @@ const NAME = 'Lexus Belisario'
 
 const PAUL_CLICKS = 4
 const PAUL_WINDOW = 1500
+const JOHN_CLICKS = 4
+
+const STRIP_TEXT = {
+  abbey: 'SUPER DELUXE EDITION',
+  basement: 'LATE SET · LIVE FROM THE BASEMENT',
+  revolver: 'MONO · 1966 PRESSING',
+  'revolver-night': 'MONO · 1966 PRESSING',
+}
+
+const revolverFiles = import.meta.glob('../assets/beatles/revolver/*.svg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+const REVOLVER_ART = Object.fromEntries(
+  Object.entries(revolverFiles).map(([path, url]) => [
+    path.split('/').pop().replace(/\.svg$/, '').toLowerCase(),
+    url,
+  ]),
+)
 
 const nameWords = NAME.split(' ').map((word, index, all) => ({
   word,
@@ -96,7 +119,7 @@ function AnimatedName() {
   return (
     <h1
       aria-label={NAME}
-      className="font-display text-4xl tracking-wide text-white sm:text-5xl lg:text-6xl"
+      className="hero-name font-display text-5xl leading-[0.95] tracking-wide text-ink sm:text-6xl lg:text-8xl"
     >
       {nameWords.map(({ word, offset }, index) => (
         <Fragment key={word}>
@@ -122,6 +145,8 @@ export default function LandingPage() {
   const sectionRef = useRef(null)
   useScrollVars(sectionRef)
 
+  const { theme, revolver, toggleRevolver } = useTheme()
+
   const [text, setText] = useState('')
   const [target, setTarget] = useState(titles[0])
   const [isDeleting, setIsDeleting] = useState(false)
@@ -129,24 +154,38 @@ export default function LandingPage() {
   const [ready, setReady] = useState(false)
 
   const paulClicks = useRef({ count: 0, last: 0 })
+  const johnClicks = useRef({ count: 0, last: 0 })
 
-  const handlePaulClick = () => {
+  const countClick = (ref, needed) => {
     const now = Date.now()
-    const state = paulClicks.current
+    const state = ref.current
 
     state.count = now - state.last > PAUL_WINDOW ? 1 : state.count + 1
     state.last = now
 
-    if (state.count === PAUL_CLICKS) {
-      state.count = 0
-      window.location.href = '/secret'
-    }
+    if (state.count !== needed) return false
+
+    state.count = 0
+    return true
   }
 
-  const handlePaulKey = (event) => {
+  const handlePaulClick = () => {
+    if (countClick(paulClicks, PAUL_CLICKS)) window.location.href = '/secret'
+  }
+
+  const handleJohnClick = () => {
+    if (countClick(johnClicks, JOHN_CLICKS)) toggleRevolver()
+  }
+
+  const memberHandlers = {
+    Paul: handlePaulClick,
+    John: handleJohnClick,
+  }
+
+  const handleMemberKey = (handler) => (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
-      handlePaulClick()
+      handler()
     }
   }
 
@@ -194,36 +233,68 @@ export default function LandingPage() {
   }, [ready, text, target, isDeleting])
 
   return (
-    <section ref={sectionRef} id="home" className="landing flex min-h-screen w-full bg-strip">
-      <aside className="enter-strip flex w-12 shrink-0 items-center justify-center bg-strip sm:w-14">
-        <span className="rotate-180 text-2xl font-semibold tracking-widest text-white [writing-mode:vertical-rl] sm:text-[28px]">
-          SUPER DELUXE EDITION
+    <section
+      ref={sectionRef}
+      id="home"
+      className="landing flex min-h-screen w-full bg-strip"
+    >
+      <aside className="enter-strip flex w-9 shrink-0 items-center justify-center overflow-hidden border-r border-line bg-strip sm:w-14">
+        <span
+          key={theme}
+          className="theme-swap rotate-180 whitespace-nowrap font-heading text-sm tracking-[0.3em] text-strip-ink [writing-mode:vertical-rl] sm:text-2xl"
+        >
+          {STRIP_TEXT[theme]}
         </span>
       </aside>
 
       <div className="hero-bg relative flex-1 overflow-hidden">
+        <span className="hero-light" aria-hidden="true" />
         <div className="enter-curtain" aria-hidden="true" />
 
-        <div className="leave-up relative z-10 px-6 pt-20 sm:px-12 lg:pr-24">
+        <div className="leave-up relative z-10 px-5 pt-24 sm:px-12 lg:pr-24">
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <AnimatedName />
 
             <p
-              className="enter-up text-xl font-semibold text-white md:mt-6 md:max-w-sm md:text-right lg:text-2xl"
+              className="enter-up text-xl italic text-ink md:mt-6 md:max-w-sm md:text-right lg:text-2xl"
               style={{ '--at': '1s' }}
             >
               <span>{text}</span>
 
-              <span className="ml-0.5 inline-block h-[1em] w-0.5 animate-pulse bg-white align-middle motion-reduce:animate-none" />
+              <span className="ml-0.5 inline-block h-[1em] w-0.5 animate-pulse bg-ink align-middle motion-reduce:animate-none" />
 
               <span className="invisible">
                 {target.slice(text.length)}
               </span>
             </p>
           </div>
+
+          <div className="enter-up mt-6 flex items-center gap-3 sm:hidden" style={{ '--at': '1.4s' }}>
+            {socials.map((social) => (
+              <a
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={social.label}
+                className="flex size-11 items-center justify-center rounded-full border border-line bg-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+              >
+                <img src={social.src} alt="" className="size-6" />
+              </a>
+            ))}
+            <a
+              href="https://open.spotify.com/track/6dGnYIeXmHdcikdzNNDMm2?si=e459eb722d5943e2"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Listen to Here Comes the Sun on Spotify"
+              className="ml-1 flex h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+            >
+              <img src={hereComesTheSun} alt="" className="h-8 w-auto max-w-[45vw] object-contain" />
+            </a>
+          </div>
         </div>
 
-        <ul className="leave-fade absolute right-4 top-28 z-10 hidden flex-col gap-3 sm:flex">
+        <ul className="leave-fade absolute right-4 top-36 z-10 hidden flex-col gap-3 sm:flex">
           {socials.map((social, index) => (
             <li
               key={social.label}
@@ -235,7 +306,7 @@ export default function LandingPage() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={social.label}
-                className="flex size-10 items-center justify-center rounded-full bg-white/90 shadow-md shadow-black/30 transition-transform duration-300 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
+                className="flex size-11 items-center justify-center rounded-full border border-line bg-paper transition-transform duration-300 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink motion-reduce:transition-none"
               >
                 <img src={social.src} alt="" className="size-6" />
               </a>
@@ -248,7 +319,7 @@ export default function LandingPage() {
           target="_blank"
           rel="noreferrer"
           aria-label="Listen to Here Comes the Sun on Spotify"
-          className="leave-fade enter-slide-right absolute right-0 top-72 z-10 hidden h-75 w-15 sm:block"
+          className="leave-fade enter-slide-right absolute right-0 top-80 z-10 hidden h-75 w-15 sm:block"
         >
           <img
             src={hereComesTheSun}
@@ -257,66 +328,77 @@ export default function LandingPage() {
           />
         </a>
 
-        <div className="leave-down absolute bottom-0 left-1/2 aspect-780/355 w-[min(95%,1350px)] -translate-x-1/2">
+        <div className="leave-down absolute bottom-0 left-1/2 aspect-780/355 w-[125%] -translate-x-1/2 sm:w-[min(95%,1350px)]">
           <img
             src={zebraCrossing}
             alt=""
-            className="enter-rise absolute bottom-0 left-0 w-full"
+            className="hero-crossing enter-rise absolute bottom-0 left-0 w-full"
           />
 
-          {band.map((member, index) => (
-            <div
-              key={member.name}
-              className="absolute"
-              style={{
-                left: member.left,
-                width: member.width,
-                bottom: member.bottom,
-              }}
-            >
-              <img
-                src={member.src}
-                alt={member.name}
-                {...(member.name === 'Paul'
-                  ? {
-                      role: 'button',
-                      tabIndex: 0,
-                      onClick: handlePaulClick,
-                      onKeyDown: handlePaulKey,
-                    }
-                  : {})}
-                className={`
-                  enter-walk
-                  peer block h-auto w-full origin-bottom
-                  cursor-pointer
-                  transition-all duration-300
-                  hover:-translate-y-3
-                  hover:rotate-2
-                  focus-visible:-translate-y-3
-                  focus-visible:outline-2
-                  focus-visible:outline-offset-4
-                  focus-visible:outline-white
-                  ${member.hoverShadow}
-                  motion-reduce:transition-none
-                `}
-                style={{ '--i': band.length - 1 - index }}
-              />
-              <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-4 py-1.5 text-sm font-semibold text-white opacity-0 backdrop-blur-sm transition-all duration-300 peer-hover:-translate-y-3 peer-hover:opacity-100 peer-focus-visible:-translate-y-3 peer-focus-visible:opacity-100 motion-reduce:transition-none sm:text-base">
-                {member.label}
-              </span>
-            </div>
-          ))}
+          {band.map((member, index) => {
+            const handler = memberHandlers[member.name]
+            const revolverArt = REVOLVER_ART[member.name.toLowerCase()]
+            const art = revolver && revolverArt ? revolverArt : member.src
+            const isFallback = revolver && !revolverArt
+            const shadow = revolver ? '' : member.hoverShadow
+
+            return (
+              <div
+                key={member.name}
+                className="absolute"
+                style={{
+                  left: member.left,
+                  width: member.width,
+                  bottom: member.bottom,
+                }}
+              >
+                <img
+                  key={revolver ? 'revolver' : 'abbey'}
+                  src={art}
+                  alt={member.name}
+                  {...(handler
+                    ? {
+                        role: 'button',
+                        tabIndex: 0,
+                        onClick: handler,
+                        onKeyDown: handleMemberKey(handler),
+                      }
+                    : {})}
+                  className={`
+                    hero-member
+                    ${isFallback ? 'is-fallback' : ''}
+                    enter-walk
+                    peer block h-auto w-full origin-bottom
+                    cursor-pointer
+                    transition-all duration-300
+                    hover:-translate-y-3
+                    hover:rotate-2
+                    focus-visible:-translate-y-3
+                    focus-visible:outline-2
+                    focus-visible:outline-offset-4
+                    focus-visible:outline-ink
+                    ${shadow}
+                    motion-reduce:transition-none
+                  `}
+                  style={{ '--i': band.length - 1 - index }}
+                />
+                <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden -translate-x-1/2 whitespace-nowrap bg-ink px-3 py-1.5 font-meta text-sm text-paper opacity-0 transition-all duration-300 peer-hover:-translate-y-3 peer-hover:opacity-100 peer-focus-visible:-translate-y-3 peer-focus-visible:opacity-100 motion-reduce:transition-none sm:block sm:text-base">
+                  {member.label}
+                </span>
+              </div>
+            )
+          })}
         </div>
 
         <div
-          className="enter-fade absolute bottom-3 right-4 z-10"
+          className="enter-fade absolute bottom-3 right-4 z-10 hidden sm:block"
           style={{ '--at': '2.8s' }}
         >
           <a
             href="#about"
-            className="leave-fade flex items-center gap-2 text-xl text-white/80 transition-colors [text-shadow:0_1px_12px_rgba(0,0,0,0.6)] hover:text-white"
+            className="leave-fade flex items-center gap-2 font-meta text-lg tracking-wide text-on-road transition-opacity hover:opacity-80"
           >
-            Scroll down for more
+            SIDE A BEGINS BELOW
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -324,7 +406,7 @@ export default function LandingPage() {
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="h-5 w-5 animate-bounce motion-reduce:animate-none"
+              className="h-5 w-5"
               aria-hidden="true"
             >
               <path d="M6 9l6 6 6-6" />

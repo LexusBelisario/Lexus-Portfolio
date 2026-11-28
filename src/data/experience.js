@@ -63,3 +63,8 @@ export const exploring = [
   { label: 'MongoDB', src: findSvg('mongo') },
   { label: 'Figma', src: findSvg('figma') },
 ]
+
+export const aiTools = [
+  { label: 'ChatGPT', src: findSvg('chatgpt') || findSvg('openai') },
+  { label: 'Claude', src: findSvg('claude') || findSvg('anthropic') },
+]

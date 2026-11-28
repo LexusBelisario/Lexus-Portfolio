@@ -15,17 +15,17 @@ const focusableSelector =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 const focusRing =
-  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a9a2ff]'
+  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink'
 
 const actionButton =
-  'group inline-flex w-fit max-w-full items-center gap-3 rounded-2xl border border-white/25 bg-white/10 px-5 py-2.5 text-left font-semibold text-white transition-colors hover:border-white/70 hover:bg-white hover:text-[#120c1c] motion-reduce:transition-none'
+  'group inline-flex w-fit max-w-full items-center gap-3 border border-line px-5 py-2.5 text-left font-meta text-sm font-bold text-ink transition-colors hover:bg-ink hover:text-paper motion-reduce:transition-none'
 
 const ENTER_MS = 650
 const EXIT_MS = 450
 const REVEAL_AFTER_MS = 260
 const VIEWER_ENTER_MS = 550
 const VIEWER_EXIT_MS = 450
-const VIEWER_REST_CLIP = 'inset(-6rem round 8px)'
+const VIEWER_REST_CLIP = 'inset(-6rem round 2px)'
 const VIEWER_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
 const at = (ms) => ({ '--d': ms })
@@ -67,15 +67,15 @@ const thumbFrame = (img, thumb) => {
 
   return {
     transform: `translate(${dx}px, ${dy}px) scale(${scale})`,
-    clipPath: `inset(${cropY}px ${cropX}px round ${12 / scale}px)`,
+    clipPath: `inset(${cropY}px ${cropX}px round ${2 / scale}px)`,
   }
 }
 
 export function LiveDot() {
   return (
     <span className="relative inline-flex size-[0.55em]" aria-hidden="true">
-      <span className="absolute inset-0 rounded-full bg-[#a9a2ff] opacity-70 motion-safe:animate-ping" />
-      <span className="relative size-full rounded-full bg-[#a9a2ff]" />
+      <span className="absolute inset-0 rounded-full bg-accent opacity-60 motion-safe:animate-ping" />
+      <span className="relative size-full rounded-full bg-accent" />
     </span>
   )
 }
@@ -121,7 +121,7 @@ function GithubIcon() {
       viewBox="0 0 16 16"
       fill="currentColor"
       aria-hidden="true"
-      className="size-[1.35em] shrink-0 transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none"
+      className="size-[1.35em] shrink-0"
     >
       <path
         fillRule="evenodd"
@@ -194,7 +194,7 @@ function AnimatedTitle({ id, text }) {
     <h3
       id={id}
       aria-label={text}
-      className="text-[clamp(1.25rem,1.8vw,2.25rem)] font-bold leading-snug"
+      className="theme-heading font-heading text-[clamp(1.75rem,2.6vw,3rem)] leading-none"
     >
       {words.map(({ word, offset }, index) => (
         <Fragment key={offset}>
@@ -221,15 +221,15 @@ function Section({ title, delay, empty = false, children }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="pm-rule h-px bg-white/12" style={at(delay)} />
+      <div className="pm-rule h-px bg-line" style={at(delay)} />
       <h4
-        className="pm-item pt-1 text-[clamp(1rem,1.15vw,1.35rem)] font-semibold text-white"
+        className="pm-item pt-1 font-meta text-sm font-bold uppercase tracking-[0.14em] text-ink"
         style={at(delay + 100)}
       >
         {title}
       </h4>
       {empty ? (
-        <p className="pm-item italic text-white/40" style={at(delay + 200)}>
+        <p className="pm-item italic text-muted" style={at(delay + 200)}>
           To be added
         </p>
       ) : (
@@ -242,7 +242,7 @@ function Section({ title, delay, empty = false, children }) {
 const PAGE_SIZE = 4
 
 const arrowButton =
-  'pointer-events-auto absolute top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-sm transition-[background-color,color,opacity] duration-300 hover:bg-white hover:text-[#120c1c] disabled:pointer-events-none disabled:opacity-0 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a9a2ff]'
+  'pointer-events-auto absolute top-1/2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-line bg-paper text-ink transition-[background-color,color,opacity] duration-300 hover:bg-ink hover:text-paper disabled:pointer-events-none disabled:opacity-0 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink'
 
 function Gallery({ images, title, viewer, thumbsRef, onOpen }) {
   const slots = showPlaceholders ? images : images.filter(Boolean)
@@ -305,7 +305,7 @@ function Gallery({ images, title, viewer, thumbsRef, onOpen }) {
                       ref={(node) => {
                         thumbsRef.current[index] = node
                       }}
-                      className="pm-shot group relative aspect-video overflow-hidden rounded-xl border border-white/15 bg-white/5 transition-colors duration-300 hover:border-[#a9a2ff]/60 motion-reduce:transition-none"
+                      className="pm-shot group relative aspect-video overflow-hidden border border-line bg-ink/[0.04]"
                       style={at(180 + offset * 140)}
                     >
                       {src ? (
@@ -313,7 +313,7 @@ function Gallery({ images, title, viewer, thumbsRef, onOpen }) {
                           type="button"
                           onClick={() => onOpen(index)}
                           aria-label={`Enlarge ${title} screenshot ${index + 1}`}
-                          className={`block size-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#a9a2ff] ${viewer === index ? 'invisible' : ''}`}
+                          className={`block size-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink ${viewer === index ? 'invisible' : ''}`}
                         >
                           <img
                             src={src}
@@ -321,12 +321,12 @@ function Gallery({ images, title, viewer, thumbsRef, onOpen }) {
                             loading="lazy"
                             className="pm-shot-img size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
                           />
-                          <span className="pointer-events-none absolute bottom-3 right-3 flex size-9 translate-y-1 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition-[opacity,translate] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-has-[:focus-visible]:translate-y-0 group-has-[:focus-visible]:opacity-100 motion-reduce:transition-none">
+                          <span className="pointer-events-none absolute bottom-3 right-3 flex size-9 translate-y-1 items-center justify-center bg-ink text-paper opacity-0 transition-[opacity,translate] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-has-[:focus-visible]:translate-y-0 group-has-[:focus-visible]:opacity-100 motion-reduce:transition-none">
                             <ZoomIcon />
                           </span>
                         </button>
                       ) : (
-                        <span className="flex size-full items-center justify-center text-sm italic text-white/30">
+                        <span className="flex size-full items-center justify-center font-meta text-sm text-muted">
                           Picture {index + 1} to be added
                         </span>
                       )}
@@ -379,12 +379,12 @@ function Gallery({ images, title, viewer, thumbsRef, onOpen }) {
                   onClick={() => goTo(index)}
                   aria-label={`Show pictures ${index * PAGE_SIZE + 1} to ${index * PAGE_SIZE + group.length}`}
                   aria-current={page === index ? 'true' : undefined}
-                  className={`block h-2 cursor-pointer rounded-full transition-all duration-300 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a9a2ff] ${page === index ? 'w-6 bg-[#a9a2ff]' : 'w-2 bg-white/30 hover:bg-white/60'}`}
+                  className={`block h-2 cursor-pointer rounded-full transition-all duration-300 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink ${page === index ? 'w-6 bg-ink' : 'w-2 bg-ink/25 hover:bg-ink/50'}`}
                 />
               </li>
             ))}
           </ul>
-          <span aria-live="polite" className="text-sm text-white/60">
+          <span aria-live="polite" className="font-meta text-sm text-muted">
             {first} - {last} of {slots.length}
           </span>
         </div>
@@ -398,10 +398,10 @@ function TechChip({ tech, delay }) {
 
   return (
     <li className="pm-pop" style={at(delay)}>
-      <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 py-1.5 pl-2 pr-4 transition-colors duration-300 hover:border-[#a9a2ff]/70 hover:bg-white/10 motion-reduce:transition-none">
+      <div className="flex items-center gap-2.5 border border-line py-1.5 pl-2 pr-4 font-meta text-sm">
         <span className="size-6 shrink-0">
           {failed ? (
-            <span className="flex size-full items-center justify-center rounded-full bg-white/15 text-[0.55rem] font-bold">
+            <span className="flex size-full items-center justify-center border border-line text-[0.55rem] font-bold">
               {tech.label.slice(0, 2)}
             </span>
           ) : (
@@ -409,7 +409,7 @@ function TechChip({ tech, delay }) {
               src={tech.src}
               alt=""
               onError={() => setFailed(true)}
-              className={`size-full object-contain ${tech.chip ? 'rounded-md bg-white p-0.5' : ''}`}
+              className={`size-full object-contain ${tech.chip ? 'rounded-sm bg-white p-0.5' : ''}`}
             />
           )}
         </span>
@@ -420,7 +420,7 @@ function TechChip({ tech, delay }) {
 }
 
 const viewerButton =
-  'pointer-events-auto flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/50 text-white backdrop-blur-sm transition-[background-color,color] duration-300 hover:bg-white hover:text-[#120c1c] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a9a2ff]'
+  'pointer-events-auto flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-black/70 text-white transition-[background-color,color] duration-300 hover:bg-white hover:text-black motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
 
 function Lightbox({ images, captions, title, index, thumbsRef, onNavigate, onClose }) {
   const [reduced] = useState(prefersReducedMotion)
@@ -584,7 +584,7 @@ function Lightbox({ images, captions, title, index, thumbsRef, onNavigate, onClo
     >
       <div
         onMouseDown={requestClose}
-        className={`absolute inset-0 bg-black/85 backdrop-blur-md transition-opacity duration-300 motion-reduce:transition-none ${shown ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute inset-0 bg-black/90 transition-opacity duration-300 motion-reduce:transition-none ${shown ? 'opacity-100' : 'opacity-0'}`}
       />
 
       <div className="relative flex flex-col items-center gap-5">
@@ -593,7 +593,7 @@ function Lightbox({ images, captions, title, index, thumbsRef, onNavigate, onClo
           src={images[index]}
           alt={`${title} screenshot ${index + 1}`}
           onClick={requestClose}
-          className="max-h-[68vh] max-w-[92vw] cursor-zoom-out rounded-lg object-contain shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
+          className="max-h-[68vh] max-w-[92vw] cursor-zoom-out object-contain"
         />
 
         {reserve ? (
@@ -609,7 +609,7 @@ function Lightbox({ images, captions, title, index, thumbsRef, onNavigate, onClo
                 {caption}
               </p>
             ) : showPlaceholders ? (
-              <p className="text-center italic text-white/30">Description to be added</p>
+              <p className="text-center italic text-white/40">Description to be added</p>
             ) : null}
           </div>
         ) : null}
@@ -652,13 +652,36 @@ function Lightbox({ images, captions, title, index, thumbsRef, onNavigate, onClo
 
         <p
           aria-live="polite"
-          className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-4 py-1.5 text-sm text-white backdrop-blur-sm"
+          className="absolute bottom-5 left-1/2 -translate-x-1/2 bg-black/70 px-4 py-1.5 font-meta text-sm text-white"
         >
           {index + 1} / {count}
         </p>
       </div>
     </div>,
     document.body,
+  )
+}
+
+function Challenges({ items, delay }) {
+  return (
+    <ul className="flex flex-col">
+      {items.map((item, index) => (
+        <li
+          key={index}
+          className="pm-item grid gap-x-6 gap-y-1 border-b border-line py-4 first:pt-0 last:border-b-0 sm:grid-cols-[7rem_minmax(0,1fr)]"
+          style={at(delay + index * 100)}
+        >
+          <span className="font-meta text-xs font-bold uppercase tracking-[0.14em] text-accent sm:pt-1">
+            Challenge
+          </span>
+          <p>{item.challenge}</p>
+          <span className="mt-2 font-meta text-xs font-bold uppercase tracking-[0.14em] text-accent sm:mt-0 sm:pt-1">
+            Learning
+          </span>
+          <p className="text-muted">{item.learning}</p>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -806,20 +829,23 @@ export default function ProjectModal({ project, originRef, onClose }) {
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) requestClose()
       }}
-      className={`fixed inset-0 z-100 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none sm:p-6 ${shown ? 'opacity-100' : 'opacity-0'}`}
+      className={`fixed inset-0 z-100 flex items-center justify-center bg-black/60 p-3 transition-opacity duration-300 motion-reduce:transition-none sm:p-6 ${shown ? 'opacity-100' : 'opacity-0'}`}
     >
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-[20px] border border-white/20 bg-[#0a111f] bg-[image:radial-gradient(ellipse_80%_40%_at_50%_0%,rgba(96,128,255,0.2),transparent_70%)] text-white shadow-[0_8px_60px_rgba(0,0,0,0.6),0_0_48px_rgba(70,95,230,0.2)] ${revealed ? 'pm-in' : ''} ${leaving ? 'pm-leaving' : ''}`}
+        className={`relative flex max-h-full w-full max-w-5xl flex-col overflow-hidden border border-line bg-paper text-ink ${revealed ? 'pm-in' : ''} ${leaving ? 'pm-leaving' : ''}`}
       >
-        <header className="pm-fade flex shrink-0 items-start justify-between gap-4 border-b border-white/12 px-[clamp(1.25rem,2vw,2.5rem)] py-[clamp(1rem,1.5vw,1.75rem)]">
-          <div className="flex flex-col gap-[0.4em]">
+        <header className="pm-fade flex shrink-0 items-start justify-between gap-4 border-b border-line px-[clamp(1.25rem,2vw,2.5rem)] py-[clamp(1rem,1.5vw,1.75rem)]">
+          <div className="flex flex-col gap-3">
+            <p className="pm-item font-meta text-xs font-bold tracking-[0.14em] text-accent" style={at(60)}>
+              SESSION NOTES
+            </p>
             <AnimatedTitle id={titleId} text={title} />
             <p
-              className="pm-item flex items-center gap-2 text-[clamp(0.8rem,0.95vw,1.15rem)] italic text-white/60"
+              className="pm-item flex items-center gap-2 font-meta text-sm text-muted"
               style={at(420)}
             >
               {period}
@@ -833,13 +859,13 @@ export default function ProjectModal({ project, originRef, onClose }) {
             onClick={requestClose}
             aria-label="Close"
             style={at(300)}
-            className={`pm-pop flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/25 transition-[rotate,background-color,color] duration-300 hover:rotate-90 hover:bg-white hover:text-[#120c1c] motion-reduce:transition-none ${focusRing}`}
+            className={`pm-pop flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line transition-[rotate,background-color,color] duration-300 hover:rotate-90 hover:bg-ink hover:text-paper motion-reduce:transition-none ${focusRing}`}
           >
             <CloseIcon />
           </button>
         </header>
 
-        <div className="pm-fade flex-1 overflow-y-auto overscroll-contain px-[clamp(1.25rem,2vw,2.5rem)] py-[clamp(1.25rem,2vw,2.5rem)] text-[clamp(0.85rem,0.95vw,1.1rem)] leading-relaxed text-white/85 [scrollbar-color:rgba(255,255,255,0.25)_transparent] [scrollbar-width:thin]">
+        <div className="pm-fade flex-1 overflow-y-auto overscroll-contain px-[clamp(1.25rem,2vw,2.5rem)] py-[clamp(1.25rem,2vw,2.5rem)] text-[clamp(0.95rem,1vw,1.1rem)] leading-relaxed text-ink [scrollbar-width:thin]">
           <div className="flex flex-col gap-[clamp(1.5rem,2.4vw,2.75rem)]">
             {gallery ? (
               <Gallery
@@ -867,13 +893,13 @@ export default function ProjectModal({ project, originRef, onClose }) {
                             download={doc.file}
                             className={`${actionButton} ${focusRing}`}
                           >
-                            <span className="inline-flex shrink-0 transition-transform duration-300 group-hover:translate-y-1 motion-reduce:transition-none">
+                            <span className="inline-flex shrink-0 transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none">
                               <DownloadIcon />
                             </span>
                             <span className="flex flex-col">
                               Download documentation
                               {documentation.length > 1 ? (
-                                <span className="text-sm font-normal text-white/60 transition-colors group-hover:text-[#120c1c]/70 motion-reduce:transition-none">
+                                <span className="font-normal opacity-70">
                                   {doc.label}
                                 </span>
                               ) : null}
@@ -896,9 +922,7 @@ export default function ProjectModal({ project, originRef, onClose }) {
                     >
                       {isGithub(visit.href) ? <GithubIcon /> : null}
                       {visit.label}
-                      <span className="inline-flex transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none">
-                        <ExternalIcon />
-                      </span>
+                      <ExternalIcon />
                     </a>
                   </Section>
                 ) : null}
@@ -912,11 +936,11 @@ export default function ProjectModal({ project, originRef, onClose }) {
                           className="pm-item flex flex-col leading-snug"
                           style={at(880 + index * 90)}
                         >
-                          <span className="font-semibold text-white">{member.name}</span>
+                          <span className="font-bold">{member.name}</span>
                           {member.role ? (
-                            <span className="text-white/60">{member.role}</span>
+                            <span className="text-muted">{member.role}</span>
                           ) : showPlaceholders ? (
-                            <span className="italic text-white/30">Role to be added</span>
+                            <span className="italic text-muted">Role to be added</span>
                           ) : null}
                         </li>
                       ))}
@@ -932,7 +956,7 @@ export default function ProjectModal({ project, originRef, onClose }) {
                     empty={!adviser.name}
                   >
                     <p
-                      className="pm-item font-semibold text-white"
+                      className="pm-item font-bold"
                       style={at(1000 + index * 120)}
                     >
                       {adviser.name}
@@ -943,7 +967,7 @@ export default function ProjectModal({ project, originRef, onClose }) {
 
               <div className="flex flex-col gap-[clamp(1.25rem,1.8vw,2rem)]">
                 <Section title="Features" delay={640} empty={!features.length}>
-                  <ul className="list-disc pl-5 marker:text-[#a9a2ff]">
+                  <ul className="list-disc pl-5 marker:text-accent">
                     {features.map((feature, index) => (
                       <li
                         key={feature}
@@ -958,7 +982,7 @@ export default function ProjectModal({ project, originRef, onClose }) {
 
                 {contributions.length ? (
                   <Section title="My contributions" delay={1000}>
-                    <ul className="list-disc pl-5 marker:text-[#a9a2ff]">
+                    <ul className="list-disc pl-5 marker:text-accent">
                       {contributions.map((item, index) => (
                         <li
                           key={item}
@@ -985,24 +1009,7 @@ export default function ProjectModal({ project, originRef, onClose }) {
                   delay={1120 + later}
                   empty={!challenges.length}
                 >
-                  <ul className="flex flex-col gap-4">
-                    {challenges.map((item, index) => (
-                      <li
-                        key={index}
-                        className="pm-item flex flex-col gap-1 border-l-2 border-[#a9a2ff]/60 pl-4"
-                        style={at(1320 + later + index * 100)}
-                      >
-                        <p>
-                          <span className="font-semibold text-white">Challenge: </span>
-                          {item.challenge}
-                        </p>
-                        <p className="text-white/75">
-                          <span className="font-semibold text-white">Learning: </span>
-                          {item.learning}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
+                  <Challenges items={challenges} delay={1320 + later} />
                 </Section>
               </div>
             </div>

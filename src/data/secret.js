@@ -61,17 +61,48 @@ export const dream = {
 }
 
 export const movies = [
-  { title: 'Full Metal Jacket', year: '1987', file: 'fullmetal', quote: '', quoteBy: '', note: '' },
+  { title: 'Full Metal Jacket',
+    year: '1987',
+    file: 'fullmetal',
+    quote: 'The dead know only one thing: it is better to be alive.',
+    quoteBy: 'Private Joker',
+    note: "Stanley Kubrick at his most brutal. It is basically two movies in one: the boot camp on Parris Island, where Gunnery Sergeant Hartman steals every single scene, and the war in Hue, where everything that was drilled into those recruits gets put to the test. What sticks with me is that it never tells you what to feel about the war. It just shows you how a person gets turned into a weapon, and what is left of them after." },
 
-  { title: 'Hacksaw Ridge', year: '2016', file: 'hacksaw', quote: '', quoteBy: '', note: '' },
+  { title: 'Hacksaw Ridge',
+    year: '2016',
+    file: 'hacksaw',
+    quote: 'Please, Lord, help me get one more.',
+    quoteBy: 'Desmond Doss',
+    note: "The true story of Desmond Doss, a medic who refused to even touch a rifle and still went up Hacksaw Ridge in Okinawa. His own unit called him a coward, and he ended up lowering wounded soldiers off that cliff one by one, all night long. The battle scenes are some of the most intense I've ever seen, but it's the faith and conviction behind all of it that really hits." },
 
-  { title: 'From Russia with Love', year: '1963', file: 'frwl', quote: '', quoteBy: '', note: '' },
+  { title: 'From Russia with Love',
+    year: '1963',
+    file: 'frwl',
+    quote: 'Red wine with fish. Well, that should have told me something.',
+    quoteBy: 'James Bond',
+    note: "Bond at his most grounded. Less gadgets, more actual spy work: a Cold War plot, Istanbul, a decoder everyone wants to get their hands on, and that fight with Red Grant inside a cramped compartment on the Orient Express that still holds up decades later. Sean Connery is at his best here, and this is the one I'd show anyone who thinks Bond films are just explosions." },
 
-  { title: 'WALL-E', year: '2008', file: 'walle', quote: '', quoteBy: '', note: '' },
+  { title: 'WALL-E',
+    year: '2008',
+    file: 'walle',
+    quote: "I don't want to survive. I want to live!",
+    quoteBy: 'Captain McCrea',
+    note: "A lonely robot left to clean up an abandoned Earth, and somehow the first half barely has any dialogue but still says everything. It's a love story, a warning about what we're doing to the planet, and honestly one of the best things Pixar has ever made." },
 
-  { title: 'Flags of Our Fathers', year: '2006', file: 'flags', quote: '', quoteBy: '', note: '' },
-  
-  { title: 'Green Book', year: '2018', file: 'greenbook', mention: true, quote: '', quoteBy: '', note: '' },
+  { title: 'Flags of Our Fathers',
+    year: '2006',
+    file: 'flags',
+    quote: 'Heroes are something we create, something we need.',
+    quoteBy: 'James Bradley',
+    note: "Clint Eastwood's take on the men behind the famous flag-raising photo on Iwo Jima, and what happened to the survivors after they were sent home to sell war bonds as heroes. It's less about the battle itself and more about how a single picture can turn real people into symbols, whether they want it or not." },
+
+  { title: 'Green Book',
+    year: '2018',
+    file: 'greenbook',
+    mention: true,
+    quote: 'You never win with violence. You only win when you maintain your dignity.',
+    quoteBy: 'Dr. Don Shirley',
+    note: "A bouncer from the Bronx drives a world-class pianist through the segregated American South in the 1960s, and the friendship that slowly grows between them is the whole point of the movie. Viggo Mortensen and Mahershala Ali carry every scene. Just a good, warm film." },
 ]
 
 export const bondIntro = 'Because I love the Bond Films, here are some of my favorite Bond films and Actors'
@@ -87,10 +118,10 @@ export const endCard = 'Lexus will return.'
 
 export const bondFilms = [
   { title: 'From Russia with Love', year: '1963', actor: 'Sean Connery', note: '' },
-  { title: 'Dr. No', year: '1962', actor: 'Sean Connery', note: '' },
-  { title: 'Goldfinger', year: '1964', actor: 'Sean Connery', note: '' },
   { title: 'Casino Royale', year: '2006', actor: 'Daniel Craig', note: '' },
+  { title: 'The Spy Who Loved Me', year: '1977', actor: 'Roger Moore', note: '' },
   { title: 'The Living Daylights', year: '1987', actor: 'Timothy Dalton', note: '' },
+  { title: "On Her Majesty's Secret Service", year: '1969', actor: 'George Lazenby', note: '' },
 ]
 
 export const hobbies = [
