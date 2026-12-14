@@ -9,6 +9,8 @@ import zebraCrossing from '../assets/beatles/zebra_crossing.svg'
 import hereComesTheSun from '../assets/beatles/herecomesthesun.svg'
 import { useScrollVars } from '../hooks/scroll'
 import { useTheme } from '../hooks/theme'
+import { COVERS, coverAlt } from '../data/covers'
+import { fileStem, urlsByStem } from '../utils/assets'
 import './entrance.css'
 import './theme.css'
 
@@ -36,9 +38,9 @@ const JOHN_CLICKS = 4
 
 const HERO_KICKER = {
   abbey: 'ARTIST',
-  basement: 'TONIGHT',
+  rubbersoul: 'TONIGHT',
   revolver: 'ARTIST',
-  'revolver-night': 'ARTIST',
+  letitbe: 'ARTIST',
 }
 
 const STACK_LINE = 'React · FastAPI · PostgreSQL'
@@ -51,12 +53,32 @@ const revolverFiles = import.meta.glob('../assets/beatles/revolver/*.svg', {
   import: 'default',
 })
 
-const REVOLVER_ART = Object.fromEntries(
-  Object.entries(revolverFiles).map(([path, url]) => [
-    path.split('/').pop().replace(/\.svg$/, '').toLowerCase(),
-    url,
-  ]),
+const REVOLVER_ART = urlsByStem(revolverFiles)
+
+const letItBeFiles = import.meta.glob(
+  '../assets/portraits/letitbe/*.{svg,png,jpg,jpeg,webp}',
+  {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  },
 )
+
+const firstName = (path) => fileStem(path).split(/[_\s-]/)[0]
+
+const LETITBE_ART = urlsByStem(letItBeFiles, firstName)
+
+const ART_SETS = {
+  revolver: REVOLVER_ART,
+  letitbe: LETITBE_ART,
+}
+
+const LETITBE_SLOTS = {
+  John: { left: '28.4%', width: '21%', bottom: '58.8%' },
+  Paul: { left: '50.6%', width: '21%', bottom: '58.8%' },
+  Ringo: { left: '28.4%', width: '21%', bottom: '10%' },
+  George: { left: '50.6%', width: '21%', bottom: '10%' },
+}
 
 const nameWords = NAME.split(' ').map((word, index, all) => ({
   word,
@@ -142,6 +164,21 @@ function AnimatedName() {
         </Fragment>
       ))}
     </h1>
+  )
+}
+
+function AlbumCover({ theme }) {
+  const src = COVERS[theme]
+
+  if (!src) return null
+
+  return (
+    <img
+      key={theme}
+      src={src}
+      alt={coverAlt(theme)}
+      className="theme-swap mb-2 size-24 shrink-0 border border-line object-cover lg:size-28"
+    />
   )
 }
 
@@ -248,7 +285,7 @@ export default function LandingPage() {
 
         <div className="leave-up relative z-10 px-5 pt-24 sm:px-12 lg:pr-24">
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-            <div className="flex flex-col gap-3">
+            <div className="hero-heading flex flex-col gap-3">
               <span
                 key={theme}
                 className="hero-kicker enter-up font-meta text-sm tracking-[0.14em]"
@@ -260,9 +297,10 @@ export default function LandingPage() {
             </div>
 
             <div
-              className="enter-up flex flex-col gap-2 md:max-w-sm md:items-end md:pt-8 md:text-right"
+              className="hero-now enter-up flex flex-col gap-2 md:max-w-sm md:items-end md:pt-8 md:text-right"
               style={{ '--at': '1s' }}
             >
+              <AlbumCover theme={theme} />
               <span className="hero-kicker font-meta text-sm tracking-[0.14em]">NOW PLAYING</span>
               <p className="text-2xl italic text-ink lg:text-3xl">
                 <span>{text}</span>
@@ -301,33 +339,46 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div className="leave-down absolute bottom-0 left-1/2 aspect-780/355 w-[125%] -translate-x-1/2 sm:w-[min(95%,1350px)]">
+        <div className="hero-stage leave-down absolute bottom-0 left-1/2 aspect-780/355 w-[125%] -translate-x-1/2 sm:w-[min(95%,1350px)]">
           <img
             src={zebraCrossing}
             alt=""
             className="hero-crossing enter-rise absolute bottom-0 left-0 w-full"
           />
 
+          {theme === 'letitbe' ? (
+            <p aria-hidden="true" className="letitbe-title theme-swap">
+              {NAME}
+            </p>
+          ) : null}
+
           {band.map((member, index) => {
             const handler = memberHandlers[member.name]
-            const revolverArt = REVOLVER_ART[member.name.toLowerCase()]
-            const art = revolver && revolverArt ? revolverArt : member.src
-            const isFallback = revolver && !revolverArt
+            const artSet = ART_SETS[theme]
+            const themedArt = artSet?.[member.name.toLowerCase()]
+            const art = themedArt ?? member.src
+            const isFallback = Boolean(artSet) && !themedArt
+
+            if (import.meta.env.DEV && isFallback) {
+              console.warn(`No ${theme} art for ${member.name}`, Object.keys(artSet))
+            }
             const shadow = revolver ? '' : member.hoverShadow
+            const isLetItBe = theme === 'letitbe'
+            const slot = isLetItBe ? LETITBE_SLOTS[member.name] : member
 
             return (
               <div
                 key={member.name}
                 className="hero-frame absolute"
                 style={{
-                  left: member.left,
-                  width: member.width,
-                  bottom: member.bottom,
+                  left: slot.left,
+                  width: slot.width,
+                  bottom: slot.bottom,
                   '--tilt': TILTS[index],
                 }}
               >
                 <img
-                  key={revolver ? 'revolver' : 'abbey'}
+                  key={artSet ? theme : 'abbey'}
                   src={art}
                   alt={member.name}
                   {...(handler
@@ -341,7 +392,7 @@ export default function LandingPage() {
                   className={`
                     hero-member
                     ${isFallback ? 'is-fallback' : ''}
-                    enter-walk
+                    ${isLetItBe ? 'theme-swap' : 'enter-walk'}
                     peer block h-auto w-full origin-bottom
                     cursor-pointer
                     transition-all duration-300

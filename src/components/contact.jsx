@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useInView } from '../hooks/scroll'
+import { useTheme } from '../hooks/theme'
+import { COVERS, coverAlt } from '../data/covers'
 import EndQuotes from './end_quotes'
 import {
   resume,
@@ -118,22 +120,28 @@ function BuiltIcon({ tech }) {
   )
 }
 
-function Record() {
-  return (
-    <div className="record" aria-hidden="true">
-      <div className="record-disc">
-        <div className="record-label">
-          <div className="record-label-top">
-            <span className="font-meta text-[0.55rem] tracking-[0.2em] sm:text-[0.65rem]">SIDE B · 33⅓ RPM</span>
-            <span className="theme-heading font-heading text-base leading-none sm:text-xl">Lexus Belisario</span>
-          </div>
-          <span className="record-hole" />
-          <div className="record-label-bottom">
-            <span className="font-meta text-[0.55rem] tracking-[0.2em] sm:text-[0.65rem]">LB-2025</span>
-          </div>
-        </div>
+function Sleeve() {
+  const { theme } = useTheme()
+  const src = COVERS[theme]
+
+  if (!src) {
+    return (
+      <div className="sleeve sleeve-blank" aria-hidden="true">
+        <span className="font-meta text-xs tracking-[0.2em]">LB-2025</span>
+        <span className="theme-heading font-heading text-3xl leading-none sm:text-4xl">
+          Lexus Belisario
+        </span>
       </div>
-    </div>
+    )
+  }
+
+  return (
+    <img
+      key={theme}
+      src={src}
+      alt={coverAlt(theme)}
+      className="sleeve theme-swap"
+    />
   )
 }
 
@@ -152,7 +160,7 @@ export default function Contact() {
 
         <div className="grid items-center gap-14 lg:grid-cols-2">
           <div className="reveal flex justify-center" style={delay(100)}>
-            <Record />
+            <Sleeve />
           </div>
 
           <div className="flex flex-col gap-10">

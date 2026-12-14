@@ -4,9 +4,9 @@ import './theme.css'
 
 const SPINE_TEXT = {
   abbey: 'SUPER DELUXE EDITION',
-  basement: 'LATE SET · LIVE FROM THE BASEMENT',
+  rubbersoul: 'STEREO · 1965 PRESSING',
   revolver: 'MONO · 1966 PRESSING',
-  'revolver-night': 'MONO · 1966 PRESSING',
+  letitbe: 'STEREO · 1970 PRESSING',
 }
 
 export default function Spine() {

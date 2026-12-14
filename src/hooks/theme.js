@@ -7,9 +7,9 @@ const REVOLVER_FONTS =
 
 export const THEME_LABELS = {
   abbey: 'Abbey Road',
-  basement: 'Blue Lights in the Basement',
+  rubbersoul: 'Rubber Soul',
   revolver: 'Revolver',
-  'revolver-night': 'Revolver (Night)',
+  letitbe: 'Let It Be',
 }
 
 const listeners = new Set()
@@ -39,8 +39,8 @@ let state = {
 }
 
 const resolveTheme = ({ night, revolver }) => {
-  if (revolver) return night ? 'revolver-night' : 'revolver'
-  return night ? 'basement' : 'abbey'
+  if (revolver) return night ? 'letitbe' : 'revolver'
+  return night ? 'rubbersoul' : 'abbey'
 }
 
 let revolverFontsLoaded = false

@@ -12,9 +12,9 @@ const links = [
 
 const NAV_BRAND = {
   abbey: 'LB-2025 · STEREO',
-  basement: 'LB-2025 · AFTER HOURS',
+  rubbersoul: 'LB-2025 · LATE NIGHT',
   revolver: 'LB-2025 · MONO',
-  'revolver-night': 'LB-2025 · MONO',
+  letitbe: 'LB-2025 · GET BACK',
 }
 
 const sectionIds = ['home', ...links.map((link) => link.href.slice(1))]

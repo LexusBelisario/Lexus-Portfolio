@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Anton&family=Bodoni+Moda:ital,wght@0,500;0,700;1,500;1,700&family=Courier+Prime:wght@400;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Shrikhand&family=Courier+Prime:wght@400;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap");
 @import "tailwindcss";
 
 @theme {
@@ -24,24 +24,24 @@
   --color-label-ink: #1c1f1e;
 }
 
-:root[data-theme="basement"] {
-  --font-display: "Bodoni Moda", "Didot", serif;
-  --font-heading: "Bodoni Moda", "Didot", serif;
+:root[data-theme="rubbersoul"] {
+  --font-display: "Shrikhand", "Cooper Black", serif;
+  --font-heading: "Shrikhand", "Cooper Black", serif;
 
-  --color-paper: #0e1a2b;
-  --color-ink: #efe6d2;
-  --color-muted: #b9b2a2;
-  --color-line: #3a5480;
-  --color-accent: #e0a455;
-  --color-sky: #0e1a2b;
-  --color-road: #091220;
-  --color-on-road: #e0a455;
-  --color-strip: #16294a;
-  --color-strip-ink: #e0a455;
-  --color-vinyl: #050b14;
-  --color-groove: #16233a;
-  --color-label: #e0a455;
-  --color-label-ink: #0e1a2b;
+  --color-paper: #1f1a12;
+  --color-ink: #efe3c8;
+  --color-muted: #b8a98a;
+  --color-line: #5c4a2c;
+  --color-accent: #d98a3d;
+  --color-sky: #1f1a12;
+  --color-road: #15110b;
+  --color-on-road: #d98a3d;
+  --color-strip: #3b3a1e;
+  --color-strip-ink: #e8b04a;
+  --color-vinyl: #0f0c08;
+  --color-groove: #2a2316;
+  --color-label: #d98a3d;
+  --color-label-ink: #1f1a12;
 }
 
 :root[data-theme="revolver"] {
@@ -65,25 +65,25 @@
   --color-label-ink: #111111;
 }
 
-:root[data-theme="revolver-night"] {
+:root[data-theme="letitbe"] {
   --font-display: "Archivo", "Helvetica Neue", sans-serif;
   --font-heading: "Archivo", "Helvetica Neue", sans-serif;
   --font-sans: "Archivo", "Helvetica Neue", sans-serif;
 
-  --color-paper: #0b0b0b;
-  --color-ink: #f5f5f5;
-  --color-muted: #a3a3a3;
-  --color-line: #f5f5f5;
-  --color-accent: #f5f5f5;
-  --color-sky: #0b0b0b;
-  --color-road: #f5f5f5;
-  --color-on-road: #f5f5f5;
-  --color-strip: #f5f5f5;
-  --color-strip-ink: #0b0b0b;
-  --color-vinyl: #1c1c1c;
-  --color-groove: #333333;
-  --color-label: #0b0b0b;
-  --color-label-ink: #f5f5f5;
+  --color-paper: #0a0a0a;
+  --color-ink: #f2efe9;
+  --color-muted: #7d7a74;
+  --color-line: #7d7a74;
+  --color-accent: #f2efe9;
+  --color-sky: #0a0a0a;
+  --color-road: #0a0a0a;
+  --color-on-road: #f2efe9;
+  --color-strip: #f2efe9;
+  --color-strip-ink: #0a0a0a;
+  --color-vinyl: #0a0a0a;
+  --color-groove: #7d7a74;
+  --color-label: #f2efe9;
+  --color-label-ink: #0a0a0a;
 }
 
 body {
